@@ -35,3 +35,13 @@ export async function assemble(m,signal,fetcher=fetch,onProgress=()=>{}){
   }
   require(offset===m.bytes&&await sha256(output)===m.sha256,'Final APK integrity failure');if(signal?.aborted)throw new DOMException('Aborted','AbortError');return output;
 }
+
+// Optional direct HTTPS transport. Only the exact release asset in the trusted feed is accepted.
+export function directApkUrl(m){
+  if(!m||!integer(m.version_code,1,2099999999)||!integer(m.bytes,1,MAX)||typeof m.sha256!=='string'||!hex.test(m.sha256))return null;
+  const d=m.direct_apk;
+  const tag='android8plus-'+m.version_code+'-'+m.sha256.slice(0,12);
+  const name='EasyMiner-testnet-'+m.version_code+'.apk';
+  if(!d||d.tag!==tag||d.filename!==name||d.bytes!==m.bytes||d.sha256!==m.sha256)return null;
+  return 'https://github.com/huibgfk-oss/EasyMiner-updates/releases/download/'+tag+'/'+name;
+}
